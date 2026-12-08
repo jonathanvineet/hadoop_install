@@ -410,7 +410,8 @@ function Install-Java {
         Fail 'JDK extraction failed.' @("Delete $zip and re-run (the download may be damaged).", 'Antivirus may be blocking extraction.')
     }
     if (Test-Path $target) { Remove-Item -LiteralPath $target -Recurse -Force }   # only reached when empty / ours
-    New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+    $parent = Split-Path -Parent $target
+    if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }   # parent may be the drive root C:\
     Move-Item -LiteralPath $jdkDir.FullName -Destination $target
     Remove-Item -LiteralPath $staging -Recurse -Force
     Set-Content -LiteralPath (Join-Path $target $JavaMarker) -Value (Get-Date -Format s)
